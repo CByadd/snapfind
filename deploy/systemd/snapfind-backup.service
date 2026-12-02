@@ -1,0 +1,9 @@
+[Unit]
+Description=SnapFind backup (media -> Google Drive, encrypted DB dump)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/snapfind/snapfind.env
+ExecStart=/opt/snapfind/deploy/backup.sh

@@ -1,0 +1,5 @@
+{
+  "name": "snapfind",
+  "private": true,
+  "workspaces": ["apps/*"]
+}

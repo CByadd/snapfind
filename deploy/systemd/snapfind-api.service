@@ -1,0 +1,20 @@
+[Unit]
+Description=SnapFind API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=snapfind
+WorkingDirectory=/opt/snapfind/apps/api
+EnvironmentFile=/etc/snapfind/snapfind.env
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/snapfind /etc/snapfind
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

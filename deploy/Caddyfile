@@ -1,0 +1,38 @@
+# /etc/caddy/Caddyfile  — Caddy gets and renews the HTTPS certificate by itself.
+# Set SITE_ADDRESS in Caddy's environment (e.g. photos.example.com) — see docs/deploy.md.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# API (the laptop processor uploads photos/videos here too, so allow large bodies)
+	handle /api/* {
+		request_body {
+			max_size 1100MB
+		}
+		reverse_proxy 127.0.0.1:3000 {
+			transport http {
+				response_header_timeout 5m
+				read_timeout 10m
+			}
+		}
+	}
+
+	# Photos / videos straight from disk: static, cacheable, range requests work (video seeking)
+	handle /media/* {
+		root * /var/lib/snapfind
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# The React app
+	handle {
+		root * /opt/snapfind/apps/web/dist
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=SnapFind face service (selfie embeddings, internal only)
+After=network.target
+
+[Service]
+User=snapfind
+WorkingDirectory=/opt/snapfind/face
+EnvironmentFile=/etc/snapfind/snapfind.env
+# Listens on 127.0.0.1 only; it has no authentication. Tune --workers / FACE_THREADS from the load test.
+ExecStart=/opt/snapfind/venv/bin/uvicorn service:app --host 127.0.0.1 --port 8001 --workers 3
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
